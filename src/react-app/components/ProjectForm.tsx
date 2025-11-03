@@ -4,6 +4,8 @@ import { CreateProject, BrandColors, CardContent } from '@/shared/types';
 import { useBrandSettings } from '@/react-app/hooks/useBrandSettings';
 import ImageSelector from './ImageSelector';
 import IconPicker from './IconPicker';
+import TemplateSelector from './TemplateSelector';
+import type { TemplateStyle } from '@/shared/templates';
 
 interface ProjectFormProps {
   onSubmit: (project: CreateProject) => Promise<void>;
@@ -19,6 +21,7 @@ export default function ProjectForm({ onSubmit, loading = false }: ProjectFormPr
   const [formData, setFormData] = useState<CreateProject>({
     name: '',
     post_type: 'single',
+    template: 'modern-gradient',
     brand_colors: {
       primary: '#3B82F6',
       secondary: '#8B5CF6',
@@ -140,7 +143,22 @@ export default function ProjectForm({ onSubmit, loading = false }: ProjectFormPr
                 <option value="carousel">Carrossel</option>
               </select>
             </div>
+          </div>
+        </div>
 
+        {/* Template Selection */}
+        <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+          <TemplateSelector
+            selected={formData.template}
+            onSelect={(template: TemplateStyle) => setFormData(prev => ({ ...prev, template }))}
+          />
+        </div>
+
+        {/* Logo and Settings */}
+        <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+          <h3 className="text-xl font-semibold text-gray-900 mb-6">Configurações Visuais</h3>
+          
+          <div className="space-y-6">
             <div>
               <label htmlFor="logo_url" className="block text-sm font-medium text-gray-700 mb-2">
                 URL da Logo (opcional)

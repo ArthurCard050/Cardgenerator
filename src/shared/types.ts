@@ -40,6 +40,7 @@ export const CardContentSchema = z.object({
 export const ProjectSchema = z.object({
   name: z.string().min(1, "Project name is required"),
   post_type: z.enum(["single", "carousel"]),
+  template: z.enum(["modern-gradient", "minimal-dark", "glassmorphism", "bold-typography", "split-content", "image-overlay"]).default("modern-gradient"),
   brand_colors: BrandColorsSchema.optional(),
   brand_settings_id: z.number().optional(),
   logo_url: z.string().url().or(z.literal("")).optional(),

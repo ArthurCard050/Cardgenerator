@@ -8,7 +8,7 @@ import {
   type ProjectResponse,
   type BrandSettingsResponse 
 } from "@/shared/types";
-import { generatePremiumCardHTML } from "./cardDesigner";
+import { generateCardByTemplate } from "./templateManager";
 
 interface UnsplashSearchResponse {
   results: Array<{
@@ -430,11 +430,12 @@ app.post("/api/projects", zValidator("json", CreateProjectSchema), async (c) => 
     }
     
     const result = await c.env.DB.prepare(`
-      INSERT INTO projects (name, post_type, brand_colors, brand_settings_id, logo_url, include_icons, content, use_image, image_url, image_format)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO projects (name, post_type, template, brand_colors, brand_settings_id, logo_url, include_icons, content, use_image, image_url, image_format)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       data.name,
       data.post_type,
+      data.template || 'modern-gradient',
       JSON.stringify(brandColors),
       brandSettingsId || null,
       logoUrl || null,
@@ -461,6 +462,7 @@ app.post("/api/projects", zValidator("json", CreateProjectSchema), async (c) => 
       id: project.id as number,
       name: project.name as string,
       post_type: project.post_type as "single" | "carousel",
+      template: (project.template as any) || "modern-gradient",
       brand_colors: JSON.parse(project.brand_colors as string),
       brand_settings_id: project.brand_settings_id as number | undefined,
       logo_url: project.logo_url as string | undefined,
@@ -492,6 +494,7 @@ app.get("/api/projects", async (c) => {
       id: project.id,
       name: project.name,
       post_type: project.post_type,
+      template: project.template || 'modern-gradient',
       brand_colors: JSON.parse(project.brand_colors),
       brand_settings_id: project.brand_settings_id,
       logo_url: project.logo_url,
@@ -529,6 +532,7 @@ app.get("/api/projects/:id", async (c) => {
       id: project.id as number,
       name: project.name as string,
       post_type: project.post_type as "single" | "carousel",
+      template: (project.template as any) || "modern-gradient",
       brand_colors: JSON.parse(project.brand_colors as string),
       brand_settings_id: project.brand_settings_id as number | undefined,
       logo_url: project.logo_url as string | undefined,
@@ -593,6 +597,7 @@ app.post("/api/projects/:id/generate", async (c) => {
     const projectData: Project = {
       name: project.name as string,
       post_type: project.post_type as "single" | "carousel",
+      template: (project.template as any) || "modern-gradient",
       brand_colors: JSON.parse(project.brand_colors as string),
       logo_url: project.logo_url as string | undefined,
       include_icons: Boolean(project.include_icons),
@@ -610,7 +615,7 @@ app.post("/api/projects/:id/generate", async (c) => {
       tagline: brandSettings?.tagline as string | undefined,
     };
 
-    const generatedHtml = generatePremiumCardHTML(projectData, designConfig);
+    const generatedHtml = generateCardByTemplate(projectData, designConfig);
 
     // Update the project with generated HTML
     await c.env.DB.prepare(`
